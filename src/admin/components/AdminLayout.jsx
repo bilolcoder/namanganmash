@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import "../../index.css"
@@ -17,9 +17,33 @@ import {
 
 const AdminLayout = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { logout, user } = useAdminAuth();
+
+  // Media query ni tekshirish
+  useEffect(() => {
+    const checkScreenSize = () => {
+      const mobile = window.innerWidth < 1000;
+      setIsMobile(mobile);
+
+      // Agar mobile bo'lsa, sidebar ni yopish
+      if (mobile && sidebarOpen) {
+        setSidebarOpen(false);
+      }
+    };
+
+    // Dastlabki tekshirish
+    checkScreenSize();
+
+    // O'lcham o'zgarganda tekshirish
+    window.addEventListener('resize', checkScreenSize);
+
+    return () => {
+      window.removeEventListener('resize', checkScreenSize);
+    };
+  }, [sidebarOpen]);
 
   const menuItems = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/dashboard' },
@@ -32,6 +56,13 @@ const AdminLayout = ({ children }) => {
   const handleLogout = () => {
     logout();
     navigate('/login');
+  };
+
+  const toggleSidebar = () => {
+    // Faqat 1000px dan katta ekranlarda ishlaydi
+    if (!isMobile) {
+      setSidebarOpen(!sidebarOpen);
+    }
   };
 
   return (
@@ -52,10 +83,24 @@ const AdminLayout = ({ children }) => {
                 NamanganMash
               </h1>
               <button
-                onClick={() => setSidebarOpen(!sidebarOpen)}
+                onClick={toggleSidebar}
                 className="relative p-0 hover:bg-gray-800 rounded-lg transition-all duration-200"
+                disabled={isMobile}
               >
-                {sidebarOpen ? <X size={20} /> : <img style={{ height: "30px", width: "50px", cursor: "pointer" }} src={Img} />}
+                {sidebarOpen ? (
+                  <X size={20} style={{ cursor: isMobile ? 'default' : 'pointer' }} />
+                ) : (
+                  <img
+                    style={{
+                      height: "30px",
+                      width: "50px",
+                      cursor: isMobile ? 'default' : 'pointer',
+                      opacity: isMobile ? 0.6 : 1
+                    }}
+                    src={Img}
+                    alt="Menu"
+                  />
+                )}
               </button>
             </div>
           </div>
@@ -111,7 +156,7 @@ const AdminLayout = ({ children }) => {
               onClick={handleLogout}
               className="w-full flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-red-900/20 text-red-400 hover:text-red-300 transition-all duration-200"
             >
-              <LogOut style={{ width: "32px", height: "32px" }} className="text-2xl" /> {/* ← bu joy asosiy */}
+              <LogOut style={{ width: "32px", height: "32px" }} className="text-2xl" />
               <span
                 className={`transition-all duration-300 ${sidebarOpen ? 'opacity-100' : 'opacity-0 w-0'
                   }`}
@@ -119,8 +164,7 @@ const AdminLayout = ({ children }) => {
                 Logout
               </span>
             </button>
-
-
+            
           </div>
         </div>
       </aside>

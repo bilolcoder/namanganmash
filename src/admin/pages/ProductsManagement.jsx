@@ -550,7 +550,7 @@ const ProductsManagement = () => {
                         </td>
                         <td className="px-6 py-5 text-center space-x-3">
                           <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); openEditCatalog(prod); }}>
-                            <Edit2 className="w-4 h-4" />
+                            <Edit2 className="w-4 h-4 text-black" />
                           </Button>
                           <Button size="sm" variant="destructive" onClick={(e) => { e.stopPropagation(); deleteCatalog(prod.id); }}>
                             <Trash2 className="w-4 h-4" />
